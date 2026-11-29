@@ -32,6 +32,7 @@ class RegisterView(APIView):
     # Skip JWT auth so stale cookies do not trigger 401 before registration runs.
     authentication_classes = []
     permission_classes = [AllowAny]
+    throttle_scope = "auth"
 
     def post(self, request):
         serializer = RegisterSerializer(data=request.data)
@@ -64,6 +65,7 @@ class LoginView(APIView):
     # Skip JWT auth so stale cookies do not block re-authentication.
     authentication_classes = []
     permission_classes = [AllowAny]
+    throttle_scope = "auth"
 
     def post(self, request):
         serializer = LoginSerializer(data=request.data)

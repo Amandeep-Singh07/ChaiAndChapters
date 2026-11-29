@@ -29,5 +29,4 @@ urlpatterns = [
         name="books-reading-list-detail",
     ),
     re_path(r"^api/health/?$", HealthCheckView.as_view(), name="health-check"),
-    re_path(r"^api/test-db/?$", HealthCheckView.as_view(), name="test-db"),
 ]

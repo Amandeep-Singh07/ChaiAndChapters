@@ -26,18 +26,33 @@ class BooksAPITests(TestCase):
         self.token = generate_jwt_token(self.user)
 
     def test_frontend_pages_and_assets_served(self):
-        for path in [
-            "/",
-            "/index.html",
-            "/login.html",
-            "/register.html",
-            "/profile.html",
-            "/styles.css",
-            "/script.js",
-            "/auth.js",
-        ]:
+        # SPA entry and client-side routes serve index.html
+        for path in ["/", "/login", "/register", "/profile"]:
             res = self.client.get(path)
             self.assertEqual(res.status_code, 200, f"Failed serving {path}")
+
+        # Legacy *.html paths redirect to clean SPA routes
+        legacy_redirects = {
+            "/index.html": "/",
+            "/login.html": "/login",
+            "/register.html": "/register",
+            "/profile.html": "/profile",
+        }
+        for old_path, target_path in legacy_redirects.items():
+            res = self.client.get(old_path)
+            self.assertEqual(res.status_code, 302, f"Expected redirect for {old_path}")
+            self.assertEqual(res["Location"], target_path)
+
+        # Built assets referenced in index.html are served
+        root_res = self.client.get("/")
+        html = b"".join(root_res.streaming_content).decode("utf-8")
+        import re
+
+        asset_paths = re.findall(r'(?:src|href)="(/(?:static/)?assets/[^"]+)"', html)
+        self.assertTrue(len(asset_paths) > 0, "No built /assets/ references found")
+        for asset_path in asset_paths:
+            asset_res = self.client.get(asset_path)
+            self.assertEqual(asset_res.status_code, 200, f"Failed serving {asset_path}")
 
     def test_popular_books_and_health(self):
         pop = self.client.get("/api/popular-books")
@@ -48,6 +63,17 @@ class BooksAPITests(TestCase):
         self.assertEqual(health.status_code, 200)
         self.assertTrue(health.data["success"])
         self.assertEqual(health.data["usersCount"], 2)
+
+        # Duplicate /api/test-db alias removed
+        self.assertEqual(self.client.get("/api/test-db").status_code, 404)
+
+    @patch("books.views.User.objects.count", side_effect=RuntimeError("sensitive db secret"))
+    def test_health_check_hides_exception_details(self, _mock_count):
+        health = self.client.get("/api/health")
+        self.assertEqual(health.status_code, 500)
+        self.assertFalse(health.data["success"])
+        self.assertNotIn("error", health.data)
+        self.assertNotIn("sensitive db secret", str(health.data))
 
     def test_reading_list_crud_and_isolation(self):
         # Unauthenticated returns 401
@@ -105,6 +131,11 @@ class BooksAPITests(TestCase):
 
         bad = self.client.post("/get-response", {"prompt": ""}, format="json")
         self.assertEqual(bad.status_code, 400)
+
+        too_long = self.client.post(
+            "/get-response", {"prompt": "a" * 4001}, format="json"
+        )
+        self.assertEqual(too_long.status_code, 400)
 
         ok = self.client.post(
             "/get-response", {"prompt": "Recommend sci-fi books"}, format="json"

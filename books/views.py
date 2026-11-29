@@ -31,16 +31,25 @@ POPULAR_BOOKS = [
 ]
 
 
+MAX_PROMPT_LENGTH = 4000
+
+
 class GetRecommendationsView(APIView):
     # Public endpoint: bypass JWT auth so stale browser cookies do not cause 401.
     authentication_classes = []
     permission_classes = [AllowAny]
+    throttle_scope = "recommendations"
 
     def post(self, request):
         prompt = request.data.get("prompt")
         if not isinstance(prompt, str) or not prompt.strip():
             return Response(
                 {"error": "Prompt is required"},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        if len(prompt) > MAX_PROMPT_LENGTH:
+            return Response(
+                {"error": f"Prompt is too long (max {MAX_PROMPT_LENGTH} characters)"},
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
@@ -199,7 +208,6 @@ class HealthCheckView(APIView):
                 {
                     "success": False,
                     "message": "Database check failed",
-                    "error": str(exc),
                 },
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR,
             )

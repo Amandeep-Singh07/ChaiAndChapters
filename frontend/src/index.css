@@ -1,0 +1,155 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+:root {
+  --bg-page: #faf6f0;
+  --bg-surface: #fffdf9;
+  --bg-muted: #f2eae0;
+  --bg-subtle: #e9dccb;
+  --text-primary: #2b1e16;
+  --text-secondary: #5c493c;
+  --text-muted: #786557;
+  --border: #e2d5c5;
+  --border-strong: #c9b59d;
+  --accent-chai: #8c4a1c;
+  --accent-chai-hover: #723b14;
+  --accent-chai-soft: #f6e9dc;
+  --accent-chai-contrast: #fffdf9;
+  --accent-cardamom: #2e6044;
+  --accent-cardamom-hover: #234b35;
+  --accent-cardamom-soft: #e5f0e9;
+  --accent-cardamom-contrast: #fffdf9;
+  --accent-amber: #b4691e;
+  --danger: #b42318;
+  --danger-soft: #fef2f2;
+  --success: #235d3a;
+  --success-soft: #e6f2ea;
+  --warning: #9a5b13;
+  --warning-soft: #fdf4e3;
+  --shadow-sm: 0 1px 3px rgba(43, 30, 22, 0.06);
+  --shadow-md: 0 8px 24px -6px rgba(43, 30, 22, 0.1), 0 2px 6px -1px rgba(43, 30, 22, 0.05);
+  --shadow-lg: 0 18px 40px -12px rgba(43, 30, 22, 0.16);
+  --font-serif: "Fraunces", Georgia, Cambria, "Times New Roman", serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+[data-theme="dark"] {
+  --bg-page: #16110e;
+  --bg-surface: #211a16;
+  --bg-muted: #2c231d;
+  --bg-subtle: #392d25;
+  --text-primary: #f5ede4;
+  --text-secondary: #d0c0b2;
+  --text-muted: #a69485;
+  --border: #3c3028;
+  --border-strong: #59473b;
+  --accent-chai: #d68b4c;
+  --accent-chai-hover: #e39d62;
+  --accent-chai-soft: rgba(214, 139, 76, 0.16);
+  --accent-chai-contrast: #1a120d;
+  --accent-cardamom: #63a880;
+  --accent-cardamom-hover: #76b992;
+  --accent-cardamom-soft: rgba(99, 168, 128, 0.16);
+  --accent-cardamom-contrast: #0f1f16;
+  --accent-amber: #e2a25e;
+  --danger: #f2746b;
+  --danger-soft: rgba(242, 116, 107, 0.14);
+  --success: #70c792;
+  --success-soft: rgba(112, 199, 146, 0.14);
+  --warning: #eab162;
+  --warning-soft: rgba(234, 177, 98, 0.14);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 10px 26px -6px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 20px 44px -10px rgba(0, 0, 0, 0.6);
+}
+
+@layer base {
+  html {
+    background-color: var(--bg-page);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--bg-page);
+    color: var(--text-primary);
+    margin: 0;
+    min-height: 100vh;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    transition: background-color 0.25s ease, color 0.25s ease;
+  }
+
+  h1, h2, h3, .font-serif-display {
+    font-family: var(--font-serif);
+    letter-spacing: -0.015em;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent-chai);
+    outline-offset: 2px;
+  }
+}
+
+.chai-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-md);
+}
+
+.chai-paper-bg {
+  background-image: radial-gradient(
+      circle at 12% 10%,
+      color-mix(in srgb, var(--accent-chai) 7%, transparent) 0%,
+      transparent 42%
+    ),
+    radial-gradient(
+      circle at 88% 18%,
+      color-mix(in srgb, var(--accent-cardamom) 7%, transparent) 0%,
+      transparent 40%
+    );
+}
+
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes shimmerPulse {
+  0%, 100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 0.95;
+  }
+}
+
+.animate-fade-up {
+  animation: fadeSlideUp 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-shimmer {
+  animation: shimmerPulse 1.5s ease-in-out infinite;
+}
+
+/* Custom range slider for reading progress */
+input[type="range"].chai-slider {
+  accent-color: var(--accent-cardamom);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

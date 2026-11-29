@@ -1,33 +1,34 @@
+import mimetypes
 from pathlib import Path
 
 from django.conf import settings
 from django.http import FileResponse, Http404
+from django.shortcuts import redirect
 
 
-def serve_root_index(request):
-    """Serve the root index.html page."""
-    index_path = Path(settings.BASE_DIR) / "index.html"
+def serve_react_app(request):
+    """Serve the built React SPA entrypoint (frontend/dist/index.html)."""
+    index_path = Path(settings.BASE_DIR) / "frontend" / "dist" / "index.html"
     if not index_path.is_file():
-        raise Http404("index.html not found")
+        raise Http404("Frontend build not found. Run 'npm run build' in frontend/.")
     return FileResponse(open(index_path, "rb"), content_type="text/html; charset=utf-8")
 
 
-def serve_public_file(request, filename):
-    """Serve an allowed static HTML/CSS/JS asset from public/ at root paths."""
-    # Explicit allowlist prevents path traversal outside public/.
-    allowed_types = {
-        "login.html": "text/html; charset=utf-8",
-        "register.html": "text/html; charset=utf-8",
-        "profile.html": "text/html; charset=utf-8",
-        "styles.css": "text/css; charset=utf-8",
-        "script.js": "application/javascript; charset=utf-8",
-        "auth.js": "application/javascript; charset=utf-8",
-    }
-    content_type = allowed_types.get(filename)
-    if not content_type:
-        raise Http404("File not found")
+def serve_dist_asset(request, asset_path):
+    """Serve built Vite assets from frontend/dist/assets safely."""
+    assets_root = (Path(settings.BASE_DIR) / "frontend" / "dist" / "assets").resolve()
+    candidate = (assets_root / asset_path).resolve()
 
-    file_path = Path(settings.BASE_DIR) / "public" / filename
-    if not file_path.is_file():
-        raise Http404(f"{filename} not found")
-    return FileResponse(open(file_path, "rb"), content_type=content_type)
+    if not candidate.is_relative_to(assets_root) or not candidate.is_file():
+        raise Http404("Asset not found")
+
+    content_type, _ = mimetypes.guess_type(str(candidate))
+    return FileResponse(
+        open(candidate, "rb"),
+        content_type=content_type or "application/octet-stream",
+    )
+
+
+def redirect_legacy_html(request, target):
+    """Redirect legacy *.html URLs to the new React Router paths."""
+    return redirect(target)

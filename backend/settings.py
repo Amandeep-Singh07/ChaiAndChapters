@@ -121,6 +121,17 @@ REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": [
         "accounts.authentication.CookieOrHeaderJWTAuthentication",
     ],
+    "DEFAULT_THROTTLE_CLASSES": [
+        "rest_framework.throttling.AnonRateThrottle",
+        "rest_framework.throttling.UserRateThrottle",
+        "rest_framework.throttling.ScopedRateThrottle",
+    ],
+    "DEFAULT_THROTTLE_RATES": {
+        "anon": os.getenv("THROTTLE_RATE_ANON", "30/min"),
+        "user": os.getenv("THROTTLE_RATE_USER", "120/min"),
+        "auth": os.getenv("THROTTLE_RATE_AUTH", "10/min"),
+        "recommendations": os.getenv("THROTTLE_RATE_RECOMMENDATIONS", "10/min"),
+    },
 }
 
 CORS_ALLOW_ALL_ORIGINS = DEBUG
@@ -143,7 +154,8 @@ USE_I18N = True
 USE_TZ = True
 
 STATIC_URL = "static/"
-STATICFILES_DIRS = [BASE_DIR / "public"]
+FRONTEND_DIST_DIR = BASE_DIR / "frontend" / "dist"
+STATICFILES_DIRS = [FRONTEND_DIST_DIR] if FRONTEND_DIST_DIR.exists() else []
 STATIC_ROOT = BASE_DIR / "staticfiles"
 STORAGES = {
     "default": {
