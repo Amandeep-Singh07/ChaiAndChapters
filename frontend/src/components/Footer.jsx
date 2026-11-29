@@ -33,7 +33,13 @@ export function Footer() {
               to="/"
               className="text-[var(--text-secondary)] hover:text-[var(--accent-chai)] transition-colors"
             >
-              Discover
+              Home
+            </Link>
+            <Link
+              to="/discover"
+              className="text-[var(--text-secondary)] hover:text-[var(--accent-chai)] transition-colors"
+            >
+              Recommender
             </Link>
             {isAuthenticated ? (
               <Link

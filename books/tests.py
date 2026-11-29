@@ -27,7 +27,7 @@ class BooksAPITests(TestCase):
 
     def test_frontend_pages_and_assets_served(self):
         # SPA entry and client-side routes serve index.html
-        for path in ["/", "/login", "/register", "/profile"]:
+        for path in ["/", "/discover", "/login", "/register", "/profile"]:
             res = self.client.get(path)
             self.assertEqual(res.status_code, 200, f"Failed serving {path}")
 

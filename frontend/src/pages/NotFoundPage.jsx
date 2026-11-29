@@ -18,12 +18,20 @@ export function NotFoundPage() {
           We looked through the shelves, but that page does not exist. Let&apos;s
           bring you back to the reading table.
         </p>
-        <Link
-          to="/"
-          className="mt-6 inline-flex items-center justify-center rounded-xl bg-[var(--accent-chai)] px-5 py-2.5 text-sm font-semibold text-[var(--accent-chai-contrast)] hover:bg-[var(--accent-chai-hover)] transition-colors"
-        >
-          Back to Discover
-        </Link>
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+          <Link
+            to="/"
+            className="inline-flex items-center justify-center rounded-xl bg-[var(--accent-chai)] px-5 py-2.5 text-sm font-semibold text-[var(--accent-chai-contrast)] hover:bg-[var(--accent-chai-hover)] transition-colors"
+          >
+            Back to Home
+          </Link>
+          <Link
+            to="/discover"
+            className="inline-flex items-center justify-center rounded-xl border border-[var(--border-strong)] px-5 py-2.5 text-sm font-semibold text-[var(--text-primary)] hover:border-[var(--accent-chai)] transition-colors"
+          >
+            Book Recommender
+          </Link>
+        </div>
       </div>
     </div>
   );

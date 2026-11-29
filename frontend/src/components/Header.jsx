@@ -59,7 +59,10 @@ export function Header() {
           className="hidden md:flex items-center gap-2"
         >
           <NavLink to="/" end className={navLinkClass}>
-            Discover
+            Home
+          </NavLink>
+          <NavLink to="/discover" className={navLinkClass}>
+            Recommender
           </NavLink>
 
           {isAuthenticated ? (
@@ -166,7 +169,20 @@ export function Header() {
               }`
             }
           >
-            Discover Books
+            Home
+          </NavLink>
+          <NavLink
+            to="/discover"
+            onClick={() => setMobileOpen(false)}
+            className={({ isActive }) =>
+              `block rounded-lg px-3 py-2 text-sm font-medium ${
+                isActive
+                  ? "bg-[var(--accent-chai-soft)] text-[var(--accent-chai)] font-semibold"
+                  : "text-[var(--text-secondary)]"
+              }`
+            }
+          >
+            Book Recommender
           </NavLink>
 
           {isAuthenticated ? (

@@ -341,7 +341,7 @@ export function ProfilePage() {
           </div>
         </div>
         <Link
-          to="/"
+          to="/discover"
           className="inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--accent-chai)] px-4 py-2.5 text-sm font-semibold text-[var(--accent-chai-contrast)] hover:bg-[var(--accent-chai-hover)] transition-colors"
         >
           <BookOpenIcon className="w-4 h-4" />

@@ -22,7 +22,7 @@ export function RegisterPage() {
   const fromLocation = location.state?.from;
   const redirectTarget = fromLocation?.pathname
     ? `${fromLocation.pathname}${fromLocation.search || ""}${fromLocation.hash || ""}`
-    : "/profile";
+    : "/discover";
 
   if (isAuthenticated) {
     return <Navigate to={redirectTarget} replace />;
