@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
+import { GoogleSignInButton } from "../components/GoogleSignInButton";
 import { BookOpenIcon, ChaiLogoIcon } from "../components/Icons";
 import { PasswordInput } from "../components/PasswordInput";
 import { useAuth } from "../hooks/useAuth";
@@ -149,6 +150,24 @@ export function LoginPage() {
               {submitting ? "Signing in..." : "Log in"}
             </button>
           </form>
+
+          <div className="relative my-5 flex items-center">
+            <div className="flex-grow border-t border-[var(--border)]" />
+            <span className="mx-3 text-xs font-medium uppercase tracking-wider text-[var(--text-muted)]">
+              or
+            </span>
+            <div className="flex-grow border-t border-[var(--border)]" />
+          </div>
+
+          <GoogleSignInButton
+            mode="signin"
+            disabled={submitting}
+            onSuccess={() => {
+              addToast("Signed in with Google!", { type: "success" });
+              navigate(redirectTarget, { replace: true });
+            }}
+            onError={(msg) => setError(msg)}
+          />
 
           <p className="mt-6 text-center text-sm text-[var(--text-secondary)]">
             New to ChaiAndChapters?{" "}

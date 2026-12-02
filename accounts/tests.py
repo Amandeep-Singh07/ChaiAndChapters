@@ -1,5 +1,8 @@
+from unittest.mock import patch
+
 from django.contrib.auth import get_user_model
-from django.test import TestCase
+from django.core.cache import cache
+from django.test import TestCase, override_settings
 from rest_framework.test import APIClient
 
 User = get_user_model()
@@ -7,6 +10,7 @@ User = get_user_model()
 
 class AuthAPITests(TestCase):
     def setUp(self):
+        cache.clear()
         self.client = APIClient()
         self.user_data = {
             "name": "Reader One",
@@ -84,3 +88,80 @@ class AuthAPITests(TestCase):
             format="json",
         )
         self.assertEqual(relogin.status_code, 200)
+
+    @override_settings(GOOGLE_CLIENT_ID="")
+    def test_google_config_disabled_when_unset(self):
+        res = self.client.get("/api/auth/google/config")
+        self.assertEqual(res.status_code, 200)
+        self.assertFalse(res.data["enabled"])
+        self.assertEqual(res.data["clientId"], "")
+
+        post_res = self.client.post(
+            "/api/auth/google", {"credential": "dummy"}, format="json"
+        )
+        self.assertEqual(post_res.status_code, 503)
+
+    @override_settings(GOOGLE_CLIENT_ID="test-client-id.apps.googleusercontent.com")
+    @patch("accounts.views.id_token.verify_oauth2_token")
+    def test_google_oauth_signup_login_and_validation(self, mock_verify):
+        cfg = self.client.get("/api/auth/google/config")
+        self.assertEqual(cfg.status_code, 200)
+        self.assertTrue(cfg.data["enabled"])
+
+        # Missing credential -> 400
+        missing = self.client.post("/api/auth/google", {}, format="json")
+        self.assertEqual(missing.status_code, 400)
+
+        # Invalid token -> 401
+        mock_verify.side_effect = ValueError("Invalid token")
+        invalid = self.client.post(
+            "/api/auth/google", {"credential": "bad-token"}, format="json"
+        )
+        self.assertEqual(invalid.status_code, 401)
+
+        # Unverified email -> 401
+        mock_verify.side_effect = None
+        mock_verify.return_value = {
+            "iss": "https://accounts.google.com",
+            "email": "googleuser@example.com",
+            "email_verified": False,
+            "name": "Google Reader",
+        }
+        unverified = self.client.post(
+            "/api/auth/google", {"credential": "unverified-token"}, format="json"
+        )
+        self.assertEqual(unverified.status_code, 401)
+
+        # Valid Google sign-up creates user, sets httpOnly cookie, unusable password
+        mock_verify.return_value = {
+            "iss": "https://accounts.google.com",
+            "email": "GoogleUser@Example.com",
+            "email_verified": True,
+            "name": "Google Reader",
+        }
+        ok = self.client.post(
+            "/api/auth/google", {"credential": "valid-token"}, format="json"
+        )
+        self.assertEqual(ok.status_code, 200)
+        self.assertTrue(ok.data["success"])
+        self.assertEqual(ok.data["user"]["email"], "googleuser@example.com")
+        self.assertEqual(ok.data["user"]["name"], "Google Reader")
+        self.assertFalse(ok.data["user"]["hasPassword"])
+        self.assertIn("token", ok.cookies)
+
+        # Subsequent Google sign-in reuses same user without duplication
+        ok_again = self.client.post(
+            "/api/auth/google", {"credential": "valid-token"}, format="json"
+        )
+        self.assertEqual(ok_again.status_code, 200)
+        self.assertEqual(User.objects.filter(email="googleuser@example.com").count(), 1)
+
+        # Google user without local password can set one via change-password
+        set_pw = self.client.post(
+            "/api/auth/change-password",
+            {"newPassword": "localpassword123"},
+            format="json",
+        )
+        self.assertEqual(set_pw.status_code, 200)
+        user = User.objects.get(email="googleuser@example.com")
+        self.assertTrue(user.has_usable_password())

@@ -158,7 +158,8 @@ export function ProfilePage() {
     event.preventDefault();
     setPasswordMsg({ type: "", text: "" });
 
-    if (!currentPassword) {
+    const requiresCurrent = user?.hasPassword !== false;
+    if (requiresCurrent && !currentPassword) {
       setPasswordMsg({
         type: "error",
         text: "Please enter your current password.",
@@ -186,11 +187,16 @@ export function ProfilePage() {
       setCurrentPassword("");
       setNewPassword("");
       setConfirmNewPassword("");
+      setUser((prev) => (prev ? { ...prev, hasPassword: true } : prev));
       setPasswordMsg({
         type: "success",
-        text: "Password updated successfully.",
+        text: requiresCurrent
+          ? "Password updated successfully."
+          : "Local password set successfully.",
       });
-      addToast("Password changed!", { type: "success" });
+      addToast(requiresCurrent ? "Password changed!" : "Password set!", {
+        type: "success",
+      });
     } catch (err) {
       const msg = err?.message || "Could not change password.";
       setPasswordMsg({ type: "error", text: msg });
@@ -681,26 +687,36 @@ export function ProfilePage() {
         {/* Change Password Form */}
         <div className="chai-card rounded-2xl p-5 sm:p-6">
           <h2 className="font-serif-display text-xl font-bold text-[var(--text-primary)] mb-4">
-            Change Password
+            {user?.hasPassword === false
+              ? "Set Local Password"
+              : "Change Password"}
           </h2>
+          {user?.hasPassword === false && (
+            <p className="mb-3 text-xs text-[var(--text-secondary)]">
+              You signed in with Google. You can optionally set a local password
+              to log in with email as well.
+            </p>
+          )}
           <form onSubmit={handlePasswordSubmit} noValidate className="space-y-4">
-            <div>
-              <label
-                htmlFor="current-password"
-                className="block text-xs font-semibold text-[var(--text-primary)] mb-1"
-              >
-                Current password
-              </label>
-              <PasswordInput
-                id="current-password"
-                name="currentPassword"
-                autoComplete="current-password"
-                required
-                value={currentPassword}
-                onChange={(e) => setCurrentPassword(e.target.value)}
-                placeholder="Enter current password"
-              />
-            </div>
+            {user?.hasPassword !== false && (
+              <div>
+                <label
+                  htmlFor="current-password"
+                  className="block text-xs font-semibold text-[var(--text-primary)] mb-1"
+                >
+                  Current password
+                </label>
+                <PasswordInput
+                  id="current-password"
+                  name="currentPassword"
+                  autoComplete="current-password"
+                  required
+                  value={currentPassword}
+                  onChange={(e) => setCurrentPassword(e.target.value)}
+                  placeholder="Enter current password"
+                />
+              </div>
+            )}
 
             <div>
               <label

@@ -16,6 +16,7 @@ SECRET_KEY = os.getenv(
 JWT_SECRET = os.getenv("JWT_SECRET", SECRET_KEY)
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.6-flash")
+GOOGLE_CLIENT_ID = os.getenv("GOOGLE_CLIENT_ID", "").strip()
 
 DEBUG = os.getenv("DEBUG", "True").lower() in ("1", "true", "yes")
 
@@ -144,6 +145,8 @@ CORS_ALLOW_CREDENTIALS = True
 
 # Trust Render's TLS-terminating reverse proxy so request.is_secure() is accurate.
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+# Allow Google Identity Services popup windows to postMessage back to the SPA.
+SECURE_CROSS_ORIGIN_OPENER_POLICY = "same-origin-allow-popups"
 if not DEBUG:
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True

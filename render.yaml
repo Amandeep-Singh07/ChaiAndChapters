@@ -21,6 +21,8 @@ services:
         sync: false
       - key: GEMINI_MODEL
         value: gemini-3.6-flash
+      - key: GOOGLE_CLIENT_ID
+        sync: false
       - key: DEBUG
         value: "False"
       - key: ALLOWED_HOSTS

@@ -16,6 +16,21 @@ export function loginUser({ email, password }) {
   });
 }
 
+export function getGoogleAuthConfig() {
+  return apiFetch("/api/auth/google/config", {
+    method: "GET",
+    skipAuthRedirect: true,
+  });
+}
+
+export function loginWithGoogleApi(credential) {
+  return apiFetch("/api/auth/google", {
+    method: "POST",
+    body: { credential },
+    skipAuthRedirect: true,
+  });
+}
+
 export function logoutUser() {
   return apiFetch("/api/auth/logout", {
     method: "POST",

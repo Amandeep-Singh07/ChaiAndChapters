@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import {
   getProfile,
   loginUser,
+  loginWithGoogleApi,
   logoutUser,
   registerUser,
 } from "../api/auth";
@@ -72,6 +73,12 @@ export function AuthProvider({ children }) {
     return data.user;
   }, []);
 
+  const loginWithGoogle = useCallback(async (credential) => {
+    const data = await loginWithGoogleApi(credential);
+    setUser(data.user);
+    return data.user;
+  }, []);
+
   const register = useCallback(async ({ name, email, password }) => {
     await registerUser({ name, email, password });
     // Register endpoint does not set the httpOnly cookie, so log in automatically.
@@ -96,6 +103,7 @@ export function AuthProvider({ children }) {
         loading,
         isAuthenticated: Boolean(user),
         login,
+        loginWithGoogle,
         register,
         logout,
         refreshProfile,
