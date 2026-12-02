@@ -15,7 +15,7 @@ SECRET_KEY = os.getenv(
 # Fall back to SECRET_KEY in local dev so JWT signing works without extra env config.
 JWT_SECRET = os.getenv("JWT_SECRET", SECRET_KEY)
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
-GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.6-flash")
+GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.8-flash")
 GOOGLE_CLIENT_ID = os.getenv("GOOGLE_CLIENT_ID", "").strip()
 
 DEBUG = os.getenv("DEBUG", "True").lower() in ("1", "true", "yes")

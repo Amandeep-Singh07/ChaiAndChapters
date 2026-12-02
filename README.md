@@ -60,7 +60,7 @@ Django serves the built React SPA (`frontend/dist/index.html` and hashed assets)
 | `DJANGO_SECRET_KEY` | Django cryptographic secret key | Dev fallback (set in prod) |
 | `JWT_SECRET` | Secret used to sign HS256 JWT cookies | Falls back to `DJANGO_SECRET_KEY` |
 | `GEMINI_API_KEY` | Google Gemini API key | `""` |
-| `GEMINI_MODEL` | Primary Gemini model name | `gemini-3.6-flash` |
+| `GEMINI_MODEL` | Primary Gemini model name | `gemini-3.8-flash` |
 | `GOOGLE_CLIENT_ID` | Optional Google OAuth 2.0 Web Client ID for "Continue with Google" | `""` |
 | `DEBUG` | Enable debug mode (`True`/`False`) | `True` |
 | `ALLOWED_HOSTS` | Comma-separated allowed hostnames | `localhost,127.0.0.1` |
